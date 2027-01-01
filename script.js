@@ -1,11 +1,39 @@
-const opening = document.getElementById('opening');
-function enterSite(){opening.classList.add('done');try{sessionStorage.setItem('kaveIntroSeen','1')}catch(error){}}
-try{if(sessionStorage.getItem('kaveIntroSeen')==='1')opening.classList.add('done')}catch(error){}
-document.getElementById('enter').addEventListener('click',enterSite);
-document.getElementById('skip').addEventListener('click',enterSite);
-document.getElementById('year').textContent = new Date().getFullYear();
-const menuButton=document.getElementById('menuToggle');
-const nav=document.getElementById('nav');
-menuButton.addEventListener('click',()=>{const isOpen=nav.classList.toggle('open');menuButton.setAttribute('aria-expanded',String(isOpen));});
-nav.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>{nav.classList.remove('open');menuButton.setAttribute('aria-expanded','false');}));
-if('IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('visible');observer.unobserve(entry.target);}}),{threshold:.12});document.querySelectorAll('.reveal').forEach(element=>observer.observe(element));}else{document.querySelectorAll('.reveal').forEach(element=>element.classList.add('visible'));}
+// Cinematic intro - fades out after logo shows
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('intro')?.classList.add('hide');
+  }, 1400);
+});
+
+// Mobile menu
+const menuBtn = document.getElementById('menuBtn');
+const nav = document.getElementById('nav');
+
+menuBtn?.addEventListener('click', () => {
+  const isOpen = nav.classList.toggle('open');
+  menuBtn.textContent = isOpen ? 'CLOSE' : 'MENU';
+});
+
+// Close menu when a link is clicked
+nav?.querySelectorAll('a').forEach(link => {
+  link.addEventListener('click', () => {
+    nav.classList.remove('open');
+    if (menuBtn) menuBtn.textContent = 'MENU';
+  });
+});
+
+// Reveal sections as you scroll
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.15 });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// Auto year in footer if you add <span id="year"></span>
+const yearEl = document.getElementById('year');
+if (yearEl) yearEl.textContent = new Date().getFullYear();
